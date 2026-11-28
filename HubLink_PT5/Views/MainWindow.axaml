@@ -1,0 +1,108 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:HubLink_PT5.ViewModels"
+        xmlns:m="using:HubLink_PT5.Models"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="600"
+        x:Class="HubLink_PT5.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="HubLink Shipments"
+        Width="1000" Height="600" MinWidth="900" MinHeight="500">
+
+    <Design.DataContext>
+        <vm:MainViewModel />
+    </Design.DataContext>
+
+    <Window.Styles>
+        <Style Selector="TextBlock.error">
+            <Setter Property="Foreground" Value="#E5484D" />
+        </Style>
+        <Style Selector="ListBoxItem">
+            <Setter Property="Padding" Value="12,8" />
+        </Style>
+    </Window.Styles>
+
+    <Grid Margin="20" RowDefinitions="Auto,Auto,Auto,Auto,*" RowSpacing="12">
+
+        <!-- Connection inputs -->
+        <Grid ColumnDefinitions="*,160,Auto" ColumnSpacing="10">
+            <StackPanel Spacing="4">
+                <TextBlock Text="Service address" />
+                <TextBox Text="{Binding BaseUrl}" IsEnabled="{Binding !IsBusy}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="4">
+                <TextBlock Text="Branch code" />
+                <TextBox Text="{Binding BranchCode}" IsEnabled="{Binding !IsBusy}" />
+            </StackPanel>
+            <Button Grid.Column="2" Content="Refresh" VerticalAlignment="Bottom"
+                    Command="{Binding LoadShipmentsCommand}" />
+        </Grid>
+
+        <!-- Whole-branch summary -->
+        <WrapPanel Grid.Row="1">
+            <TextBlock Margin="0,0,24,0" FontWeight="Bold"
+                       Text="{Binding TotalCount, StringFormat='Total: {0}'}" />
+            <TextBlock Margin="0,0,24,0" Text="{Binding PendingCount, StringFormat='Pending: {0}'}" />
+            <TextBlock Margin="0,0,24,0" Text="{Binding InTransitCount, StringFormat='InTransit: {0}'}" />
+            <TextBlock Margin="0,0,24,0" Text="{Binding DeliveredCount, StringFormat='Delivered: {0}'}" />
+            <TextBlock Text="{Binding ExceptionCount, StringFormat='Exception: {0}'}" />
+        </WrapPanel>
+
+        <!-- Filter and export -->
+        <Grid Grid.Row="2" ColumnDefinitions="Auto,180,*,Auto" ColumnSpacing="10">
+            <TextBlock Text="Status" VerticalAlignment="Center" />
+            <ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
+                      ItemsSource="{x:Static vm:MainViewModel.StatusFilterOptions}"
+                      SelectedItem="{Binding SelectedStatusFilter}"
+                      IsEnabled="{Binding !IsBusy}" />
+            <Button Grid.Column="3" Content="Export CSV" Click="OnExportClick">
+                <Button.IsEnabled>
+                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                        <Binding Path="!IsBusy" />
+                        <Binding Path="HasDisplayedShipments" />
+                    </MultiBinding>
+                </Button.IsEnabled>
+            </Button>
+        </Grid>
+
+        <!-- Feedback -->
+        <StackPanel Grid.Row="3" Spacing="6">
+            <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap"
+                       Classes.error="{Binding HasError}" />
+            <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+        </StackPanel>
+
+        <!-- Shipment list -->
+        <Grid Grid.Row="4" RowDefinitions="Auto,*" RowSpacing="4">
+            <Grid Margin="12,0" ColumnDefinitions="130,*,*,100,180" ColumnSpacing="10">
+                <TextBlock Text="Tracking No." FontWeight="Bold" />
+                <TextBlock Grid.Column="1" Text="Origin" FontWeight="Bold" />
+                <TextBlock Grid.Column="2" Text="Destination" FontWeight="Bold" />
+                <TextBlock Grid.Column="3" Text="Status" FontWeight="Bold" />
+                <TextBlock Grid.Column="4" Text="Last updated (UTC)" FontWeight="Bold" />
+            </Grid>
+
+            <ListBox Grid.Row="1" ItemsSource="{Binding DisplayedShipments}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="m:Shipment">
+                        <Grid ColumnDefinitions="130,*,*,100,180" ColumnSpacing="10">
+                            <TextBlock Text="{Binding TrackingNumber}" TextWrapping="Wrap" />
+                            <TextBlock Grid.Column="1" Text="{Binding Origin}" TextWrapping="Wrap" />
+                            <TextBlock Grid.Column="2" Text="{Binding Destination}" TextWrapping="Wrap" />
+                            <TextBlock Grid.Column="3" Text="{Binding Status}" />
+                            <TextBlock Grid.Column="4"
+                                       Text="{Binding LastUpdatedUtc, StringFormat='{}{0:yyyy-MM-dd HH:mm}'}" />
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <TextBlock Grid.Row="1" Text="No shipments to display."
+                       IsVisible="{Binding ShowEmptyState}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                       IsHitTestVisible="False" />
+        </Grid>
+    </Grid>
+</Window>
