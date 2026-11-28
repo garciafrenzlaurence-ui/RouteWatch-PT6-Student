@@ -16,7 +16,7 @@ public sealed class CsvExportService
         ArgumentNullException.ThrowIfNull(shipments);
 
         var sb = new StringBuilder();
-        sb.AppendLine("TrackingNumber,BranchCode,Origin,Destination,Status,LastUpdatedUtc");
+        sb.AppendLine("TrackingNumber,Origin,Destination,Status,LastUpdatedUtc");
 
         foreach (Shipment shipment in shipments)
         {
@@ -25,7 +25,6 @@ public sealed class CsvExportService
                 .ToString("yyyy-MM-ddTHH:mm:ss'Z'", CultureInfo.InvariantCulture);
 
             sb.Append(EscapeCsvField(shipment.TrackingNumber)).Append(',');
-            sb.Append(EscapeCsvField(shipment.BranchCode)).Append(',');
             sb.Append(EscapeCsvField(shipment.Origin)).Append(',');
             sb.Append(EscapeCsvField(shipment.Destination)).Append(',');
             sb.Append(EscapeCsvField(shipment.Status)).Append(',');
